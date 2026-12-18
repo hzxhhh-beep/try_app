@@ -1,0 +1,24 @@
+PASS WebView2 ready
+PASS No empty subscription
+PASS Interests persisted
+PASS Data retrieval completed
+Sources ["ai/repo","chip/repo","cv/repo","journal/2162-237X","journal/1057-7149","journal/0162-8828","journal/0920-5691","journal/1935-8237","journal/1063-8210","journal/2522-5839","journal/0018-9340","journal/0018-9200"]
+PASS Live journals, conferences and projects
+PASS No duplicate URLs
+PASS CVPR publication with PDF
+PASS IEEE only
+PASS CVPR only
+PASS Search proceedings beyond today
+PASS Search load more
+PASS Restore journals
+PASS Repository tab
+PASS Bookmark, detail, history
+PASS Saved page
+PASS Unread filter
+PASS Empty search
+PASS Notification settings
+PASS Time saved
+PASS one scheduled notification per day
+PASS Reopen settings
+PASS Notification opt out
+DONE

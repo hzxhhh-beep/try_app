@@ -1,0 +1,32 @@
+PASS WebView2 ready
+PASS No empty subscription
+PASS Interests persisted
+PASS Data retrieval completed
+Sources ["cv/repo","journal/0162-8828","journal/1935-8237","journal/2162-237X","journal/2522-5839","journal/0920-5691","journal/1057-7149","journal/0018-9200","journal/1063-8210","ai/repo","chip/repo","journal/0018-9340"]
+PASS Live journals, conferences and projects
+PASS Timeline starts with newest paper
+PASS No artificial new papers on first sync
+PASS No duplicate URLs
+PASS More papers keep global order
+PASS Oldest order saved
+PASS Latest journal first
+PASS CVPR publication with PDF
+PASS IEEE only
+PASS CVPR only, year precision and static source label
+PASS Search proceedings beyond today
+PASS Search load more
+PASS Restore journals
+PASS New items filter
+PASS Earlier success does not mask failed retry
+PASS Daily selection remains available
+PASS Repository tab
+PASS Bookmark, detail, history
+PASS Saved page
+PASS Unread filter
+PASS Empty search
+PASS Notification settings
+PASS Time saved
+PASS one scheduled notification per day
+PASS Reopen settings
+PASS Notification opt out
+DONE

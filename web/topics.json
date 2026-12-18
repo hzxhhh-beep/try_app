@@ -1,0 +1,623 @@
+[
+  {
+    "id":"cv",
+    "name":"计算机视觉",
+    "hint":"CVPR · TPAMI · ICCV",
+    "query":"computer vision",
+    "tag":"computer-vision",
+    "rss":"computers_math/computer_graphics",
+    "repo":"opencv/opencv",
+    "terms":"vision|image|tracking|3D|video|AI",
+    "journals":[
+      {
+        "name":"IEEE Transactions on Pattern Analysis and Machine Intelligence",
+        "id":"S199944782",
+        "issn":"0162-8828"
+      },
+      {
+        "name":"IEEE Transactions on Image Processing",
+        "id":"S4210173141",
+        "issn":"1057-7149"
+      },
+      {
+        "name":"International Journal of Computer Vision",
+        "id":"S25538012",
+        "issn":"0920-5691"
+      }
+    ],
+    "confs":[
+      "CVPR",
+      "ICCV"
+    ]
+  },
+  {
+    "id":"ai",
+    "name":"人工智能",
+    "hint":"大模型 · 机器学习",
+    "query":"machine learning",
+    "tag":"machine-learning",
+    "rss":"computers_math/artificial_intelligence",
+    "repo":"huggingface/transformers",
+    "intro":"从预训练模型加载到推理的工具库，可按任务查找示例。",
+    "terms":"AI|artificial intelligence|neural network|machine learning|deep learning|LLM|language model|chatbot|GPT",
+    "journals":[
+      {
+        "name":"IEEE Transactions on Pattern Analysis and Machine Intelligence",
+        "id":"S199944782",
+        "issn":"0162-8828"
+      },
+      {
+        "name":"IEEE Transactions on Neural Networks and Learning Systems",
+        "id":"S4210175523",
+        "issn":"2162-237X"
+      },
+      {
+        "name":"Foundations and Trends® in Machine Learning",
+        "id":"S4210188176",
+        "issn":"1935-8237"
+      },
+      {
+        "name":"Nature Machine Intelligence",
+        "id":"S2912241403",
+        "issn":"2522-5839"
+      }
+    ],
+    "confs":[
+      "CVPR",
+      "ICML"
+    ]
+  },
+  {
+    "id":"chip",
+    "name":"电子与芯片",
+    "hint":"FPGA · 嵌入式",
+    "query":"FPGA",
+    "tag":"fpga",
+    "rss":"matter_energy/electronics",
+    "repo":"YosysHQ/yosys",
+    "intro":"开源硬件综合框架，可用来观察 Verilog 设计如何生成门级网表。",
+    "terms":"electronic|semiconductor|chip|circuit|transistor|FPGA|microprocessor|wires",
+    "journals":[
+      {
+        "name":"IEEE Transactions on Very Large Scale Integration (VLSI) Systems",
+        "id":"S37538908",
+        "issn":"1063-8210"
+      },
+      {
+        "name":"IEEE Transactions on Computers",
+        "id":"S157670870",
+        "issn":"0018-9340"
+      },
+      {
+        "name":"IEEE Journal of Solid-State Circuits",
+        "id":"S83637746",
+        "issn":"0018-9200"
+      }
+    ],
+    "confs":[
+      "DAC"
+    ]
+  },
+  {
+    "id":"robot",
+    "name":"机器人",
+    "hint":"具身智能 · 控制",
+    "query":"robotics",
+    "tag":"robotics",
+    "rss":"computers_math/robotics",
+    "repo":"ros2/ros2",
+    "intro":"ROS 2 的开发入口，汇集机器人软件的组件和安装指引。",
+    "terms":"robot|humanoid|prosthe|drone|autonomous|bionic",
+    "journals":[
+      {
+        "name":"IEEE Transactions on Robotics",
+        "id":"S144620930",
+        "issn":"1552-3098"
+      },
+      {
+        "name":"IEEE Robotics and Automation Letters",
+        "id":"S4210169774",
+        "issn":"2377-3766"
+      },
+      {
+        "name":"The International Journal of Robotics Research",
+        "id":"S73484101",
+        "issn":"0278-3649"
+      }
+    ],
+    "confs":[
+      "ICRA"
+    ]
+  },
+  {
+    "id":"signal",
+    "name":"信号处理",
+    "hint":"IEEE TSP · TIP",
+    "query":"signal processing",
+    "tag":"signal-processing",
+    "rss":"matter_energy/acoustics",
+    "repo":"scipy/scipy",
+    "terms":"audio|signal|sound|noise|speech|image",
+    "journals":[
+      {
+        "name":"IEEE Transactions on Signal Processing",
+        "id":"S168680287",
+        "issn":"1053-587X"
+      },
+      {
+        "name":"IEEE Transactions on Image Processing",
+        "id":"S4210173141",
+        "issn":"1057-7149"
+      }
+    ],
+    "confs":[
+      "CVPR"
+    ]
+  },
+  {
+    "id":"comm",
+    "name":"通信与网络",
+    "hint":"IEEE TWC · TCOM",
+    "query":"wireless communication",
+    "tag":"wireless",
+    "rss":"computers_math/communications",
+    "repo":"gnuradio/gnuradio",
+    "terms":"wireless|network|communication|fiber|radio|signal",
+    "journals":[
+      {
+        "name":"IEEE Transactions on Communications",
+        "id":"S196647941",
+        "issn":"0090-6778"
+      },
+      {
+        "name":"IEEE Transactions on Wireless Communications",
+        "id":"S63459445",
+        "issn":"1536-1276"
+      },
+      {
+        "name":"IEEE Journal on Selected Areas in Communications",
+        "id":"S90422530",
+        "issn":"0733-8716"
+      }
+    ],
+    "confs":[]
+  },
+  {
+    "id":"code",
+    "name":"计算机科学",
+    "hint":"系统 · 软件工程",
+    "query":"software engineering",
+    "tag":"computer-science",
+    "rss":"computers_math/computer_science",
+    "repo":"ossu/computer-science",
+    "intro":"按学习路径编排的计算机科学开放课程，涵盖核心理论和系统实践。",
+    "terms":"computer|software|programming|algorithm|computing|code|database",
+    "journals":[
+      {
+        "name":"IEEE Transactions on Software Engineering",
+        "id":"S8351582",
+        "issn":"0098-5589"
+      },
+      {
+        "name":"IEEE Transactions on Computers",
+        "id":"S157670870",
+        "issn":"0018-9340"
+      },
+      {
+        "name":"ACM Computing Surveys",
+        "id":"S157921468",
+        "issn":"0360-0300"
+      }
+    ],
+    "confs":[]
+  },
+  {
+    "id":"data",
+    "name":"数据科学",
+    "hint":"统计 · 数据分析",
+    "query":"data analysis",
+    "tag":"data-science",
+    "rss":"computers_math/statistics",
+    "repo":"pandas-dev/pandas",
+    "intro":"用 Python 整理表格、对齐时间序列和分析缺失数据。",
+    "terms":"data|statistic|algorithm|predict|probability|sampling|model|analysis|AI",
+    "journals":[
+      {
+        "name":"IEEE Transactions on Knowledge and Data Engineering",
+        "id":"S30698027",
+        "issn":"1041-4347"
+      },
+      {
+        "name":"Journal of the American Statistical Association",
+        "id":"S4394736638",
+        "issn":"0162-1459"
+      },
+      {
+        "name":"Journal of Computational and Graphical Statistics",
+        "id":"S76159266",
+        "issn":"1061-8600"
+      }
+    ],
+    "confs":[
+      "KDD",
+      "ICML"
+    ]
+  },
+  {
+    "id":"math",
+    "name":"数学",
+    "hint":"代数 · 应用数学",
+    "query":"mathematical analysis",
+    "tag":"mathematics",
+    "rss":"computers_math/mathematics",
+    "repo":"sympy/sympy",
+    "intro":"用 Python 进行符号运算、化简表达式和求解方程。",
+    "terms":"math|equation|geometry|geometric|number|theorem|topolog|proof|algebra|probability|puzzle",
+    "journals":[
+      {
+        "name":"Annals of Mathematics",
+        "id":"S45918994",
+        "issn":"0003-486X"
+      },
+      {
+        "name":"Inventiones mathematicae",
+        "id":"S98347115",
+        "issn":"0020-9910"
+      },
+      {
+        "name":"Journal of the American Mathematical Society",
+        "id":"S130224168",
+        "issn":"0894-0347"
+      }
+    ],
+    "confs":[]
+  },
+  {
+    "id":"atom",
+    "name":"物理学",
+    "hint":"量子 · 凝聚态",
+    "query":"quantum physics",
+    "tag":"physics",
+    "rss":"matter_energy/physics",
+    "repo":"qutip/qutip",
+    "intro":"提供量子态、算符与开放量子系统的数值计算工具。",
+    "terms":"quantum|physic|matter|light|particle|magnet|electron|photon|superconduct|atom|clock",
+    "journals":[
+      {
+        "name":"Physical Review Letters",
+        "id":"S24807848",
+        "issn":"0031-9007"
+      },
+      {
+        "name":"Nature Physics",
+        "id":"S156274416",
+        "issn":"1745-2473"
+      },
+      {
+        "name":"Physical Review X",
+        "id":"S137042341",
+        "issn":"2160-3308"
+      }
+    ],
+    "confs":[]
+  },
+  {
+    "id":"space",
+    "name":"天文与航天",
+    "hint":"星系 · 深空探索",
+    "query":"galaxy",
+    "tag":"astronomy",
+    "rss":"space_time/astronomy",
+    "repo":"astropy/astropy",
+    "intro":"天文数据与坐标工具箱，支持 FITS 文件、物理单位和坐标系转换。",
+    "terms":"star|planet|galax|astronom|telescope|space|cosm|solar|NASA|black hole|nebula",
+    "journals":[
+      {
+        "name":"The Astrophysical Journal",
+        "id":"S1980519",
+        "issn":"0004-637X"
+      },
+      {
+        "name":"Astronomy and Astrophysics",
+        "id":"S205231332",
+        "issn":"0004-6361"
+      },
+      {
+        "name":"Nature Astronomy",
+        "id":"S2764494557",
+        "issn":"2397-3366"
+      }
+    ],
+    "confs":[]
+  },
+  {
+    "id":"layers",
+    "name":"材料科学",
+    "hint":"纳米 · 新材料",
+    "query":"nanomaterials",
+    "tag":"materials-science",
+    "rss":"matter_energy/materials_science",
+    "repo":"materialsproject/pymatgen",
+    "intro":"材料数据分析库，支持晶体结构表示、相图绘制和文件转换。",
+    "terms":"material|crystal|alloy|glass|metal|diamond|nano|wire|polymer|graphene|plastic",
+    "journals":[
+      {
+        "name":"Nature Materials",
+        "id":"S103895331",
+        "issn":"1476-1122"
+      },
+      {
+        "name":"Advanced Materials",
+        "id":"S99352657",
+        "issn":"0935-9648"
+      },
+      {
+        "name":"Microsystems & Nanoengineering",
+        "id":"S2739050901",
+        "issn":"2055-7434"
+      }
+    ],
+    "confs":[]
+  },
+  {
+    "id":"flask",
+    "name":"化学",
+    "hint":"分子 · 催化",
+    "query":"catalysis",
+    "tag":"chemistry",
+    "rss":"matter_energy/chemistry",
+    "repo":"rdkit/rdkit",
+    "intro":"开源化学信息学工具，适合查看分子结构与计算分子描述符。",
+    "terms":"chemi|molecule|molecular|cataly|reaction|atom|bond|compound",
+    "journals":[
+      {
+        "name":"Journal of the American Chemical Society",
+        "id":"S111155417",
+        "issn":"0002-7863"
+      },
+      {
+        "name":"Nature Chemistry",
+        "id":"S202193212",
+        "issn":"1755-4330"
+      },
+      {
+        "name":"Angewandte Chemie International Edition",
+        "id":"S67393510",
+        "issn":"1433-7851"
+      }
+    ],
+    "confs":[]
+  },
+  {
+    "id":"bolt",
+    "name":"能源与电力",
+    "hint":"电池 · 可再生能源",
+    "query":"renewable energy",
+    "tag":"renewable-energy",
+    "rss":"matter_energy/energy_technology",
+    "repo":"PyPSA/PyPSA",
+    "intro":"电力系统分析工具，可用来对比不同储能和发电配置。",
+    "terms":"energy|solar|fusion|batter|fuel|electricity|wind|power|grid|hydrogen",
+    "journals":[
+      {
+        "name":"Nature Energy",
+        "id":"S2764528046",
+        "issn":"2058-7546"
+      },
+      {
+        "name":"IEEE Transactions on Power Systems",
+        "id":"S201921491",
+        "issn":"0885-8950"
+      },
+      {
+        "name":"Applied Energy",
+        "id":"S109565702",
+        "issn":"0306-2619"
+      }
+    ],
+    "confs":[]
+  },
+  {
+    "id":"leaf",
+    "name":"地球与环境",
+    "hint":"气候 · 生态",
+    "query":"climate change",
+    "tag":"climate",
+    "rss":"earth_climate/environmental_science",
+    "repo":"pydata/xarray",
+    "intro":"给多维数组加上坐标和维度名称，方便整理气象和气候数据。",
+    "terms":"earth|environment|climate|forest|pollut|flood|ocean|warming|emission|carbon|ecolog",
+    "journals":[
+      {
+        "name":"Nature Geoscience",
+        "id":"S48977010",
+        "issn":"1752-0894"
+      },
+      {
+        "name":"Nature Climate Change",
+        "id":"S183584863",
+        "issn":"1758-678X"
+      },
+      {
+        "name":"Environmental Science & Technology",
+        "id":"S13479253",
+        "issn":"0013-936X"
+      }
+    ],
+    "confs":[]
+  },
+  {
+    "id":"dna",
+    "name":"生命科学",
+    "hint":"遗传 · 演化",
+    "query":"evolutionary biology",
+    "tag":"bioinformatics",
+    "rss":"plants_animals/life_sciences",
+    "repo":"biopython/biopython",
+    "intro":"面向生命科学数据的 Python 工具集，含常见文件格式的读取模块。",
+    "terms":"evolution|gene|cell|DNA|species|fossil|animal|biology|plant|RNA|protein",
+    "journals":[
+      {
+        "name":"Cell",
+        "id":"S110447773",
+        "issn":"0092-8674"
+      },
+      {
+        "name":"Nature Methods",
+        "id":"S127827428",
+        "issn":"1548-7091"
+      },
+      {
+        "name":"Nature Genetics",
+        "id":"S137905309",
+        "issn":"1061-4036"
+      }
+    ],
+    "confs":[]
+  },
+  {
+    "id":"heart",
+    "name":"医学与健康",
+    "hint":"临床 · 公共卫生",
+    "query":"public health",
+    "tag":"medical-imaging",
+    "rss":"health_medicine",
+    "repo":"Project-MONAI/MONAI",
+    "intro":"基于 PyTorch 的医学影像研究框架，提供数据处理与评价工具。",
+    "terms":"health|disease|medical|treatment|patient|medicine|risk|cancer|heart|clinical",
+    "journals":[
+      {
+        "name":"The Lancet",
+        "id":"S49861241",
+        "issn":"0140-6736"
+      },
+      {
+        "name":"New England Journal of Medicine",
+        "id":"S62468778",
+        "issn":"0028-4793"
+      },
+      {
+        "name":"JAMA",
+        "id":"S172573765",
+        "issn":"0098-7484"
+      }
+    ],
+    "confs":[]
+  },
+  {
+    "id":"brain",
+    "name":"神经科学",
+    "hint":"脑科学 · 认知",
+    "query":"neuroscience",
+    "tag":"neuroscience",
+    "rss":"mind_brain/neuroscience",
+    "repo":"mne-tools/mne-python",
+    "intro":"提供脑电、脑磁等神经生理数据的分析和可视化工具。",
+    "terms":"brain|neural|neuron|neurosci|cortex|nervous|cognit|dementia|memory",
+    "journals":[
+      {
+        "name":"Nature Neuroscience",
+        "id":"S2298632",
+        "issn":"1097-6256"
+      },
+      {
+        "name":"Neuron",
+        "id":"S45757444",
+        "issn":"0896-6273"
+      },
+      {
+        "name":"Journal of Neuroscience",
+        "id":"S5555990",
+        "issn":"0270-6474"
+      }
+    ],
+    "confs":[]
+  },
+  {
+    "id":"mind",
+    "name":"心理学",
+    "hint":"行为 · 情绪",
+    "query":"psychology",
+    "tag":"psychology",
+    "rss":"mind_brain/psychology",
+    "repo":"psychopy/psychopy",
+    "intro":"心理学研究工具，可用图形界面组织刺激呈现和反应记录。",
+    "terms":"psycholog|mental|anxiety|behavior|depression|sleep|stress|emotion|memory|happiness",
+    "journals":[
+      {
+        "name":"Psychological Science",
+        "id":"S58854535",
+        "issn":"0956-7976"
+      },
+      {
+        "name":"Psychological Bulletin",
+        "id":"S75627607",
+        "issn":"0033-2909"
+      },
+      {
+        "name":"Nature Human Behaviour",
+        "id":"S2764866340",
+        "issn":"2397-3374"
+      }
+    ],
+    "confs":[]
+  },
+  {
+    "id":"trend",
+    "name":"经济与金融",
+    "hint":"市场 · 计量经济",
+    "query":"economic growth",
+    "tag":"econometrics",
+    "rss":"science_society/economics",
+    "repo":"statsmodels/statsmodels",
+    "intro":"Python 统计建模项目，包括回归、时间序列和模型检验。",
+    "terms":"econom|financ|money|market|income|cost|wage|labor|trade|inflation|bank|salary|tipping|wealth",
+    "journals":[
+      {
+        "name":"American Economic Review",
+        "id":"S23254222",
+        "issn":"0002-8282"
+      },
+      {
+        "name":"The Quarterly Journal of Economics",
+        "id":"S203860005",
+        "issn":"0033-5533"
+      },
+      {
+        "name":"The Journal of Finance",
+        "id":"S5353659",
+        "issn":"0022-1082"
+      }
+    ],
+    "confs":[]
+  },
+  {
+    "id":"book",
+    "name":"教育学",
+    "hint":"学习科学 · 教育技术",
+    "query":"education",
+    "tag":"education",
+    "rss":"education_learning",
+    "repo":"moodle/moodle",
+    "intro":"开源学习管理平台，可了解在线课程、测验与学习进度的组织方式。",
+    "terms":"educat|student|school|learn|teach|child|classroom|literacy|math|reading",
+    "journals":[
+      {
+        "name":"Review of Educational Research",
+        "id":"S92895470",
+        "issn":"0034-6543"
+      },
+      {
+        "name":"American Educational Research Journal",
+        "id":"S185455288",
+        "issn":"0002-8312"
+      },
+      {
+        "name":"Computers & Education",
+        "id":"S4210172634",
+        "issn":"0360-1315"
+      }
+    ],
+    "confs":[]
+  }
+]
