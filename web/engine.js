@@ -37,9 +37,13 @@ function requests(t, date, journal) {
   return {
     paper:'https://api.openalex.org/works?filter=primary_location.source.issn:'+issn+
       ',is_retracted:false,has_doi:true,type:article%7Creview,from_publication_date:'+start+',to_publication_date:'+date+
-      '&sort=publication_date:desc&select='+fields+'&per_page=12',
-    backup:'https://api.crossref.org/works?rows=12&sort=published&order=desc&filter=issn:'+issn+
-      ',from-pub-date:'+start+',until-pub-date:'+date+',type:journal-article&select=title,DOI,author,published,container-title,abstract,ISSN',
+      '&sort=publication_date:desc&select='+fields+'&per_page=20',
+    // A record with only a volume year will be missed by a publication-date
+    // query. Use the immutable first DOI registration, never the redeposit date.
+    recent:'https://api.crossref.org/works?rows=50&sort=created&order=desc&filter=issn:'+issn+
+      ',from-created-date:'+since+',until-created-date:'+date+',type:journal-article&select=title,DOI,author,published,published-online,published-print,created,container-title,ISSN',
+    backup:'https://api.crossref.org/works?rows=20&sort=published&order=desc&filter=issn:'+issn+
+      ',from-pub-date:'+start+',until-pub-date:'+date+',type:journal-article&select=title,DOI,author,published,published-online,published-print,created,container-title,abstract,ISSN',
     article:'https://www.sciencedaily.com/rss/'+t.rss+'.xml',
     repo:'https://api.github.com/search/repositories?q=topic:'+t.tag+'+stars:%3E20+archived:false+pushed:%3E'+since+'&sort=stars&order=desc&per_page=30'
   }
@@ -69,13 +73,22 @@ function abstract(index) {
 function paper(p) {
   const src = ((p.primary_location || {}).source || {}).display_name
   const by=(p.authorships||[]).slice(0,5).map(a=>a.author.display_name).join(', ')
-  return {title:clean(p.title,400),url:p.doi||p.id,date:p.publication_date,source:clean(src,95)||'OpenAlex',
+  return {title:clean(p.title,400),url:p.doi||p.id,date:p.publication_date,dateSource:'OpenAlex',source:clean(src,95)||'OpenAlex',
     by:clean(by,180),summary:abstract(p.abstract_inverted_index)}
 }
+function parts(field){
+  const a=field?.['date-parts']?.[0]
+  if(!Array.isArray(a)||!a.length||a.length>3||!a.every(Number.isInteger))return ''
+  const value=a.map(pad).join('-')
+  return validDate(value)?value:''
+}
 function backup(p) {
-  const dt=p.published['date-parts'][0]
+  const online=parts(p['published-online'])
+  const date=online||parts(p.published)||parts(p['published-print'])
+  const registered=parts(p.created)
   const by=(p.author||[]).slice(0,5).map(a=>[a.given,a.family].filter(Boolean).join(' ')).join(', ')
-  return {title:clean(p.title?.[0],400),url:'https://doi.org/'+p.DOI,date:dt.slice(0,3).map(pad).join('-'),
+  return {title:clean(p.title?.[0],400),url:'https://doi.org/'+p.DOI,date,
+    registered:registered.length===10?registered:'',dateSource:online?'Crossref online':'Crossref',
     source:clean(p['container-title']?.[0],95)||'Crossref',by:clean(by,180),summary:clean(p.abstract,1900)}
 }
 function repo(p) {
@@ -96,12 +109,15 @@ function matches(t,item) {
 }
 function parse(kind, raw, t, date, journal) {
   let result=[]
+  const recent=kind==='recent'
+  if(recent)kind='backup'
   if(kind==='article') {
     result=(raw.match(/<item>[\s\S]*?<\/item>/gi)||[]).map(article).filter(Boolean)
       .filter(a=>matches(t,a)>0).sort((a,b)=>matches(t,b)-matches(t,a))
   } else {
     const data=JSON.parse(raw)
     const list=kind==='paper'?data.results:kind==='repo'?data.items:data.message.items
+    if(!Array.isArray(list))throw new Error('Missing records')
     const convert = {paper,repo,backup}[kind]
     for(const entry of list || []) {
       try {
@@ -112,11 +128,13 @@ function parse(kind, raw, t, date, journal) {
           const custom=journal.custom&&src.type==='journal'&&Array.isArray(src.issn)&&src.issn.includes(journal.issn)
           if(!verified&&!custom)continue
         }
-        if(kind==='backup'&&(!journal||!entry.ISSN?.includes(journal.issn)))continue
+        if(kind==='backup'&&(!journal||!Array.isArray(entry.ISSN)||!entry.ISSN.includes(journal.issn)))continue
         const item=convert(entry)
         if(!item)continue
         if(kind!=='repo'){
           if(!legitimate(item))continue
+          if(item.registered>date)continue
+          if(recent&&(!item.registered||ordinal(date)-ordinal(item.registered)>45))continue
           item.venue=journal.issn
           if(!journal.custom||journal.name!=='ISSN '+journal.issn)item.source=journal.name
         }
@@ -127,7 +145,7 @@ function parse(kind, raw, t, date, journal) {
   if(kind==='backup') kind='paper'
   return result.filter(i=>safe(i.url) && i.title && validDate(i.date) && i.date<=date &&
     (kind!=='paper' || (i.title.length>18 && !/^(erratum|correction|retraction|retracted|foreword|editorial|table of contents|front matter)\b/i.test(i.title))))
-    .slice(0,kind==='repo'?30:16).map(i=>({...i,kind,topic:t.id}))
+    .slice(0,recent?50:kind==='repo'?30:20).map(i=>({...i,kind,topic:t.id}))
 }
 const keyFor=(topic,kind)=>topic+'/'+kind
 const identity=item=>item.url.startsWith('https://doi.org/')?item.url.toLowerCase():item.url
@@ -140,6 +158,50 @@ function validDate(date){
   const d=new Date(full+'T00:00:00Z')
   return Number.isFinite(+d)&&d.toISOString().startsWith(full)
 }
+// A registration can place an undated early-access paper on the timeline.
+// It never changes its publication date or advances an unrelated old issue.
+function byRegistration(item){
+  return item.kind==='paper'&&!!item.date&&item.date.length<10&&typeof item.registered==='string'&&item.registered.length===10&&
+    item.registered.startsWith(item.date)&&validDate(item.registered)
+}
+const timelineDate=i=>byRegistration(i)?i.registered:i.date
+function combine(a,b){
+  if(!a)return b
+  if(!b)return a
+  const registered=b.registered||a.registered
+  const partial=[a,b].find(x=>x.dateSource==='Crossref'&&x.date.length<10)
+  // OpenAlex can expand a year-only DOI to Jan 1 or a month to its first day.
+  const rank=i=>{
+    if(i.dateSource==='Crossref online')return 50
+    if(partial&&registered&&i.dateSource==='OpenAlex'&&i.date<registered&&
+       i.date===(partial.date.length===4?partial.date+'-01-01':partial.date+'-01'))return 0
+    return i.date.length*2+(i.dateSource==='OpenAlex'?2:i.dateSource?1:0)
+  }
+  const best=rank(b)>=rank(a)?b:a
+  return {...best,registered,summary:b.summary||a.summary||''}
+}
+function mergePapers(rows){
+  const byId=new Map()
+  for(const row of rows){
+    const id=identity(row)
+    byId.set(id,combine(byId.get(id),row))
+  }
+  return chronological([...byId.values()])
+}
+async function journalUpdates(get,t,date,journal){
+  const urls=requests(t,date,journal)
+  const read=async key=>{
+    try{return parse(key,await get(urls[key]),t,date,journal)}
+    catch{return null}
+  }
+  const [primary,recent]=await Promise.all([read('paper'),read('recent')])
+  const dated=primary?.length?primary:await read('backup')
+  return {
+    items:mergePapers([...(dated||[]),...(recent||[])]),
+    publication:primary?.length?'OpenAlex':dated?.length?'Crossref':'',
+    registrations:recent!==null
+  }
+}
 function chronological(items,order='newest'){
   const dir=order==='oldest'?1:-1
   const memo=new Map()
@@ -148,7 +210,8 @@ function chronological(items,order='newest'){
     return memo.get(s)
   }
   return items.slice().sort((a,b)=>{
-    const x=stamp(a.date),y=stamp(b.date)
+    const published=order==='published'||order==='oldest'
+    const x=stamp(published?a.date:timelineDate(a)),y=stamp(published?b.date:timelineDate(b))
     if(x!==y){
       if(x.startsWith(y)||y.startsWith(x))return y.length-x.length
       return x>y?dir:-dir
@@ -164,13 +227,15 @@ function checked(previous,items,date,time,known=[]){
   const group={day:date,time,items}
   if(items[0]?.kind!=='paper')return group
   const older=previous?.items||[]
-  const frontier=previous?.frontier||chronological(older)[0]?.date||''
+  const frontier=previous?.frontier||timelineDate(chronological(older)[0]||{})||''
   const seen=new Set([...(previous?.seen||[]),...older.map(identity),...known.map(identity)])
   const current=new Set(previous?.day===date?previous.additions||[]:[])
   const rows=new Map()
-  for(const row of items){
+  const previousRows=new Map(older.map(i=>[identity(i),i]))
+  for(const next of items){
+    const row={...combine(previousRows.get(identity(next)),next),retained:false}
     const id=identity(row)
-    if(frontier && row.date>=frontier && !seen.has(id))current.add(id)
+    if(frontier && timelineDate(row)>=frontier && !seen.has(id))current.add(id)
     seen.add(id)
     rows.set(id,row)
   }
@@ -181,20 +246,29 @@ function checked(previous,items,date,time,known=[]){
     if(!rows.has(id))rows.set(id,{...row,retained:true})
   }
   const ranked=chronological([...rows.values()])
-  group.items=ranked.filter((row,i)=>i<24||current.has(identity(row))).slice(0,60)
-  group.frontier=ranked[0]?.date||frontier
-  group.seen=[...seen].slice(-200)
+  // Keep the dated stream visible even if one publisher registers a large batch.
+  let dated=0,registrations=0
+  group.items=ranked.filter(row=>{
+    const keep=byRegistration(row)?++registrations<=50:++dated<=24
+    return keep||current.has(identity(row))
+  }).slice(0,110)
+  group.frontier=timelineDate(ranked[0]||{})||frontier
+  group.seen=[...seen].slice(-300)
   group.additions=group.items.map(identity).filter(id=>current.has(id))
   group.baseline=!frontier
   return group
 }
 function needsCheck(entry,now){
-  if(entry?.failedAt)return now-entry.failedAt>=15*60000||now<entry.failedAt
+  if(entry?.failedAt||entry?.partial){
+    const last=entry.failedAt||entry.time
+    return now-last>=15*60000||now<last
+  }
   if(!entry?.time)return true
   return entry.day!==day(new Date(now))||now-entry.time>=3600000||now<entry.time
 }
 function statusOf(entry,date){
   if(entry?.failedAt)return 'failed'
+  if(entry?.partial)return 'partial'
   if(!entry?.time)return 'pending'
   if(entry.day!==date)return 'stale'
   return entry.baseline?'baseline':'checked'
@@ -211,8 +285,8 @@ function digest(topics,cache,seeds,date,round=0,off=[],news=false) {
   const n=ordinal(date),groups=[],used=new Set(),seen=new Set(),result=[]
   const order=rotate(topics,n)
   const from=(entry,offline,topic)=>{
-    const items=(entry?.items||[]).filter(i=>validDate(i.date)&&i.date<=date && safe(i.url))
-    const pool=items.length?items:offline
+    const items=(entry?.items||[]).filter(i=>validDate(i.date)&&i.date<=date&&timelineDate(i)<=date&&safe(i.url))
+    const pool=items.length?items:offline.filter(i=>timelineDate(i)<=date)
     const origin=!items.length?'seed':entry.day===date&&!entry.failedAt?'online':'cached'
     return pool.map(i=>({...i,topic,origin:i.retained?'cached':origin}))
   }
@@ -266,7 +340,7 @@ function digest(topics,cache,seeds,date,round=0,off=[],news=false) {
 function filter(items,{topic,kind,unread,query,read}) {
   const q=(query||'').trim().toLowerCase()
   return items.filter(i=>(!topic||i.topic===topic)&&(!kind||i.kind===kind)&&(!unread||!read.has(i.url)) &&
-    (!q || [i.title,i.by,i.source,i.summary,i.lang,i.cn,i.venue,i.date,i.url].join(' ').toLowerCase().includes(q)))
+    (!q || [i.title,i.by,i.source,i.summary,i.lang,i.cn,i.venue,i.date,i.registered,i.url].join(' ').toLowerCase().includes(q)))
 }
 function library(topics,cache,seeds,date,off,news){
   const venues=new Map(),items=new Map(),ids=topics.map(t=>t.id)
@@ -277,20 +351,29 @@ function library(topics,cache,seeds,date,off,news){
   for (const {t,key} of jobs(topics,off,news)){
     const group=cache[key]
     if(group)for(const i of group.items||[]){
-      if(!safe(i.url)||!validDate(i.date)||i.date>date)continue
+      if(!safe(i.url)||!validDate(i.date)||i.date>date||timelineDate(i)>date)continue
       const origin=group.day===date&&!group.failedAt&&!i.retained?'online':'cached'
       items.set(identity(i),{...i,topic:t.id,origin})
     }
   }
   for (const i of seeds) {
     const topic=i.venue?venues.get(i.venue):i.topic
-    if(!ids.includes(topic)||(!news&&i.kind==='article')||items.has(identity(i))||i.date>date)continue
+    if(!ids.includes(topic)||(!news&&i.kind==='article')||i.date>date||timelineDate(i)>date)continue
+    const current=items.get(identity(i))
+    if(current){
+      if(i.kind==='paper'&&i.dateSource){
+        const best=combine(i,current)
+        items.set(identity(i),{...best,topic,origin:best.date===current.date?current.origin:'seed'})
+      }
+      continue
+    }
     items.set(identity(i),{...i,topic,origin:i.kind==='conf'?'archive':'seed'})
   }
   return [...items.values()]
 }
 const api={jobs,library,clean,day,pad,ordinal,requests,parse,safe,kinds,keyFor,digest,filter,matches,
-  identity,scholarly,validDate,chronological,checked,needsCheck,statusOf,abstract}
+  identity,scholarly,validDate,chronological,checked,needsCheck,statusOf,abstract,
+  byRegistration,timelineDate,mergePapers,journalUpdates}
 if(typeof module!=='undefined') module.exports=api
 else root.Feed=api
 })(globalThis)

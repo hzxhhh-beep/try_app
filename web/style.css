@@ -92,6 +92,21 @@ input::placeholder{color:#8995a9}
 .freshness,.checkLine,.order,.exitFilter{display:flex;align-items:center}
 .freshness{margin:-8px 0 13px;justify-content:space-between;flex-wrap:wrap;gap:5px 14px;color:#52637d;font-size:13px}
 .freshness:has(+.sourceLine){margin-bottom:0}
+.datePair{display:flex;align-items:center;flex-wrap:wrap;gap:3px 16px}
+.datePair time{font-variant-numeric:tabular-nums;font-weight:600}
+.freshness.overview{position:relative;isolation:isolate;overflow:hidden;display:grid;justify-items:start;gap:10px;background:#14264d;border-radius:19px;padding:19px 26px;color:#d8e5ff}
+.overview .datePair{gap:0 20px}
+.overview .datePair span+span{border-left:1px solid #ffffff38;padding-left:20px}
+.overview .datePair time{display:block;font-size:21px;margin:0;color:white;line-height:1.35;letter-spacing:.2px}
+.overview .lastRegistration time{color:#fae1ae}
+.overview .checkLine{padding:3px 9px;background:#0d1e4399;border-radius:9px}
+.overview .checkLine .state,.overview .notice{color:#edf4ff}
+.overview .checkLine .warn{color:#ffe2aa}
+.overview .newCount{background:#153f52;color:#b4ffeb}
+.dateDetails{font-size:13px;line-height:1.8;background:#f4f7fc;border-radius:11px;padding:10px 13px;margin:12px 0;color:#445674}
+.dateDetails small{display:block;margin-top:4px}
+.row time.registration{color:#8b550f}
+.sourceState.partial{color:#a05d11}
 .latest time{font-weight:600;color:#334767;margin-left:4px;font-variant-numeric:tabular-nums}
 .checkLine{gap:12px;min-height:29px;flex-wrap:wrap}
 .checkLine .state{color:#556784;gap:5px}
@@ -282,6 +297,11 @@ input[type=time]{background:#f4f6fb;border:1px solid var(--line);padding:6px 10p
  .hero .mark svg{width:18px}
  .sourceLine{font-size:12px;padding-top:12px}
  .freshness{margin:-6px 0 11px;font-size:11px;gap:3px 9px}
+ .freshness.overview{padding:14px 15px;gap:7px;border-radius:15px}
+ .overview .datePair{gap:0 13px}
+ .overview .datePair span+span{padding-left:13px}
+ .overview .datePair time{font-size:16px}
+ .overview .checkLine{padding:0 6px}
  .latest time{margin-left:1px}
  .checkLine{gap:7px;min-height:24px}
  .checkLine .state{gap:2px;min-height:26px}

@@ -1,0 +1,48 @@
+PASS WebView2 ready
+PASS No empty subscription
+PASS Interests persisted
+PASS Data retrieval completed
+Sources ["journal/0162-8828","journal/1057-7149","journal/0920-5691","journal/2162-237X","journal/1935-8237","journal/2522-5839","cv/repo","journal/1063-8210","ai/repo","chip/repo","journal/0018-9340","journal/0018-9200"]
+PASS Live journals, conferences and projects
+PASS Timeline starts with newest paper
+PASS No artificial new papers on first sync
+PASS No duplicate URLs
+PASS More papers keep global order
+PASS Oldest order saved
+PASS Latest journal first
+PASS Strict publication date order
+PASS CVPR publication with PDF
+PASS Reject invalid ISSN
+PASS ISSN lookup or direct entry
+PASS Persist imported subscription
+PASS Imported journal checked
+PASS Cancel import edits
+PASS Remove custom source
+PASS Contribution and evidence cards
+PASS Read full abstract
+PASS IEEE only
+PASS CVPR only, year precision and static source label
+PASS Search proceedings beyond today
+PASS Search load more
+PASS Restore journals
+PASS New items filter
+PASS Earlier success does not mask failed retry
+PASS Daily selection remains available
+PASS Repository tab
+PASS Bookmark, detail, history
+PASS Saved page
+PASS Unread filter
+PASS Empty search
+PASS Notification settings
+PASS Time saved
+PASS one scheduled notification per day
+PASS local notification when renderer stalls
+PASS Reopen settings
+PASS Notification opt out
+PASS Robotics refresh finished
+PASS Robotics first article not hidden by banner
+Robotics "[[\"journal/1552-3098\",\"Crossref\",true,43,\"2026\",\"2026-12-16\"],[\"journal/2377-3766\",\"Crossref\",true,68,\"2026\",\"2026-12-17\"],[\"journal/0278-3649\",\"Crossref\",true,24,\"2026-12-12\",\"2026-12-12\"]]"
+PASS All and journal tabs agree on newest robotics paper
+PASS Reproduce 15 vs 12: all papers starts on 15
+PASS Reproduce 15 vs 12: journals starts on 15
+DONE

@@ -61,7 +61,8 @@ internal sealed partial class Reader:Form {
         menu.Items.Add("退出",null,(s,e)=>{exiting=true;Close();});
         tray.ContextMenuStrip=menu;
         tray.Visible=cfg.enabled||quiet;
-        client.DefaultRequestHeaders.UserAgent.ParseAdd("YanzhouReader/1.2");
+        client.DefaultRequestHeaders.UserAgent.ParseAdd("YanzhouReader/1.3");
+        client.DefaultRequestHeaders.CacheControl=new System.Net.Http.Headers.CacheControlHeaderValue{NoCache=true};
         if(quiet) {ShowInTaskbar=false;Opacity=0;}
         Shown+=async (s,e)=>{
             if(quiet)Hide();

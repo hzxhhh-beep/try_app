@@ -30,7 +30,8 @@ final class Network {
             con.setInstanceFollowRedirects(false);
             con.setConnectTimeout(timeout);
             con.setReadTimeout(timeout);
-            con.setRequestProperty("User-Agent","YanzhouReader/1.2");
+            con.setUseCaches(false);
+            con.setRequestProperty("User-Agent","YanzhouReader/1.3");
             if(con.getResponseCode()!=200) throw new IOException();
             try(InputStream stream=con.getInputStream()) {return read(stream);}
         } finally {con.disconnect();}

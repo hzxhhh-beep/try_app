@@ -115,6 +115,10 @@ public final class Daily extends BroadcastReceiver {
         String s=raw.replace("<![CDATA[","").replace("]]>","");
         return Html.fromHtml(s,Html.FROM_HTML_MODE_LEGACY).toString().replaceAll("\\s+"," ").trim();
     }
+    static String timelineDate(JSONObject item){
+        String date=item.optString("date"),registered=item.optString("registered");
+        return date.length()<10&&registered.length()==10&&registered.startsWith(date)?registered:date;
+    }
 
     static JSONObject live(JSONObject source,JSONObject t,LocalDate date)throws Exception{
         JSONObject row=new JSONObject().put("topic",t.getString("id")).put("origin","online");
@@ -209,7 +213,7 @@ public final class Daily extends BroadcastReceiver {
         for(int k=0;k<cached.length();k++){
             JSONObject item=cached.getJSONObject(k);
             String v=item.optString("venue");
-            if(!journals.containsKey(v)||!pools.containsKey(v)||item.optString("date").compareTo(today)>0)continue;
+            if(!journals.containsKey(v)||!pools.containsKey(v)||timelineDate(item).compareTo(today)>0)continue;
             Network.check(item.getString("url"),false);
             item.put("origin","cached").put("topic",owners.get(v));
             pools.get(v).add(item);
@@ -221,6 +225,7 @@ public final class Daily extends BroadcastReceiver {
                 String v=row.optString("venue");
                 if("repo".equals(row.optString("kind"))&&repoTopic.equals(row.optString("topic")))v="repo";
                 if(!pools.containsKey(v))continue;
+                if(timelineDate(row).compareTo(today)>0)continue;
                 row.put("origin","conf".equals(row.optString("kind"))?"archive":"seed");
                 if(!v.equals("repo"))row.put("topic",owners.get(v));
                 pools.get(v).add(row);
@@ -244,7 +249,7 @@ public final class Daily extends BroadcastReceiver {
         finally{workers.shutdownNow();}
         for(int k=0;k<3;k++)try{
             JSONObject s=values.get(k).get();
-            if(s!=null)rows[k]=s;
+            if(s!=null&&(rows[k]==null||timelineDate(s).compareTo(timelineDate(rows[k]))>=0))rows[k]=s;
         }catch(Exception ignored){}
         }
         if(!allowed(c)||!p.getBoolean("enabled",false)||!ids.equals(p.getString("topics",""))||

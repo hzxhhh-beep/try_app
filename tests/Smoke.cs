@@ -39,16 +39,19 @@ internal sealed partial class Reader {
             await Check("Data retrieval completed","!loading&&results.length>0",95000);
             File.AppendAllText(Result("tests.txt"),"Sources "+await Js("Object.keys(cache)")+"\n");
             await Check("Live journals, conferences and projects","['paper','repo'].every(k=>searchIndex.some(i=>i.kind===k&&i.origin==='online'))&&results.some(i=>i.venue==='CVPR')");
-            await Check("Timeline starts with newest paper","results.every(F.scholarly)&&results.every((i,n)=>!n||results[n-1].date>=i.date)&&$('.heroInfo').textContent.includes(results[0].date)");
-            await Check("No artificial new papers on first sync","!$('.newBadge')&&!$('.newCount')&&$('.latest time').textContent===results[0].date");
+            await Check("Timeline starts with newest paper","results.every(F.scholarly)&&results.every((i,n)=>!n||F.timelineDate(results[n-1])>=F.timelineDate(i))&&$('.list article').dataset.i==='0'&&$('.list article time').dateTime===F.timelineDate(results[0])");
+            await Check("No artificial new papers on first sync","!$('.newBadge')&&!$('.newCount')&&$('.latest time').textContent===dateLabel({date:F.chronological(results,'published')[0].date})");
             await Check("No duplicate URLs","new Set(results.map(x=>x.url)).size===results.length");
             await SavePreview("home");
             await Js("$('.more').click()");
-            await Check("More papers keep global order","limit===64&&results[0].date>=results[63].date");
+            await Check("More papers keep global order","limit===64&&F.timelineDate(results[0])>=F.timelineDate(results[63])&&document.querySelectorAll('.list article').length===64");
             await Js("$('#order').value='oldest';$('#order').dispatchEvent(new Event('change',{bubbles:true}))");
             await Check("Oldest order saved","read('paperOrder')==='oldest'&&results[0].date.slice(0,4)<=results[results.length-1].date.slice(0,4)");
             await Js("$('#order').value='newest';$('#order').dispatchEvent(new Event('change',{bubbles:true}));document.querySelector('.tab[data-id=paper]').click()");
-            await Check("Latest journal first","results.every(i=>i.kind==='paper')&&results[0].date===searchIndex.filter(i=>i.kind==='paper').map(i=>i.date).sort().pop()");
+            await Check("Latest journal first","results.every(i=>i.kind==='paper')&&results[0].url===F.chronological(searchIndex.filter(i=>i.kind==='paper'))[0].url");
+            await Js("$('#order').value='published';$('#order').dispatchEvent(new Event('change',{bubbles:true}))");
+            await Check("Strict publication date order","results[0].date===searchIndex.filter(i=>i.kind==='paper').map(i=>i.date).sort().pop()");
+            await Js("$('#order').value='newest';$('#order').dispatchEvent(new Event('change',{bubbles:true}))");
             await Js("document.querySelector('.tab[data-id=conf]').click();view(results.find(i=>i.venue==='CVPR'))");
             await Check("CVPR publication with PDF","detail.venue==='CVPR'&&!!$('.panel [data-act=pdf]')");
             await Task.Delay(2600);
@@ -119,6 +122,20 @@ internal sealed partial class Reader {
             await Check("Reopen settings","!!$('#enabled')&&$('#enabled').checked");
             await Js("$('#enabled').checked=false;$('.actions .primary').click()");
             await Check("Notification opt out","!modal&&!settings.enabled");
+            await Js("prefs=['robot'];off=[];featured=[];clearFilters();topic='robot';kind='';order='newest';shell();write('attempt',0);refresh(true,true)");
+            await Check("Robotics refresh finished","!loading&&activeJobs().every(j=>cache[j.key])",90000);
+            await Js("window.firstRobot=$('.list article h3').textContent;window.firstStamp=$('.list article time').dateTime");
+            await Check("Robotics first article not hidden by banner","$('.list article').dataset.i==='0'&&firstStamp===F.timelineDate(results[0])&&firstRobot===results[0].title");
+            File.AppendAllText(Result("tests.txt"),"Robotics "+await Js("JSON.stringify(activeJobs().filter(j=>j.j).map(j=>{const e=cache[j.key];return [j.key,e.publication,e.registrations,e.items?.length,e.items?.[0]?.date,e.items?.[0]?.registered]}))")+"\n");
+            await SavePreview("robot");
+            await Js("$('.tab[data-id=paper]').click()");
+            await Check("All and journal tabs agree on newest robotics paper","$('.list article h3').textContent===firstRobot&&$('.list article time').dateTime===firstStamp");
+            await Js("sources()");
+            await SavePreview("robot-sources");
+            await Js("dismiss();const demo=results[0];const sample={...demo,date:'2026-12-15',registered:'',title:'A2CFlow'};cache={};featured=[];searchIndex=[sample,{...sample,date:'2026-12-12',title:'Older article',url:'https://doi.org/10.1109/older'}];kind='';renderFeed()");
+            await Check("Reproduce 15 vs 12: all papers starts on 15","$('.list article h3').textContent==='A2CFlow'&&$('.list article time').dateTime==='2026-12-15'&&document.querySelectorAll('.list article').length===2");
+            await Js("$('.tab[data-id=paper]').click()");
+            await Check("Reproduce 15 vs 12: journals starts on 15","$('.list article h3').textContent==='A2CFlow'&&$('.list article time').dateTime==='2026-12-15'");
             File.AppendAllText(Result("tests.txt"),"DONE\n");
         }catch(Exception ex){File.AppendAllText(Result("tests.txt"),"FAIL "+ex.ToString());}
         finally{exiting=true;Close();}

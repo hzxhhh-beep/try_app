@@ -8,7 +8,7 @@ using System.Diagnostics;
 
 [assembly: AssemblyTitle("研舟")]
 [assembly: AssemblyProduct("研舟 · 每日研究简报")]
-[assembly: AssemblyVersion("1.2.0.0")]
+[assembly: AssemblyVersion("1.3.0.0")]
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8")]
 
 internal static class Program {

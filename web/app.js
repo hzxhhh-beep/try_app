@@ -90,7 +90,7 @@ function paint() {
   if(c)scene(c,!picked)
 }
 
-const orderChoices={newest:'最新优先',oldest:'最早优先',daily:'每日精选'}
+const orderChoices={newest:'最新优先',published:'按发表日',oldest:'最早优先',daily:'每日精选'}
 let order=read('paperOrder','newest'),savedOrder='saved',onlyNew=false,onlyPushed=false
 if(!Object.prototype.hasOwnProperty.call(orderChoices,order))order='newest'
 const stamp=ms=>{
@@ -99,8 +99,17 @@ const stamp=ms=>{
   return (F.day(d)===date?'':F.day(d)+' ')+F.pad(d.getHours())+':'+F.pad(d.getMinutes())
 }
 function dateLabel(i){
+ if(F.byRegistration(i))return 'DOI 登记 '+i.registered
  if(!i?.date)return '暂无日期'
  return i.date.length===4?i.date+' 年':i.date
+}
+function dateDetails(i){
+ if(i.kind!=='paper')return ''
+ const source=i.dateSource==='Crossref online'?'Crossref · 在线发表':i.dateSource||'期刊索引'
+ const note=F.byRegistration(i)?'当前索引缺少具体发表日，最新优先按 DOI 登记日排列。':''
+ return `<div class="dateDetails">发表日期　${esc(dateLabel({date:i.date}))} · ${esc(source)}
+   ${i.registered?`<br>DOI 登记　${esc(i.registered)} · Crossref`:''}
+   ${note?`<small>${note}</small>`:''}</div>`
 }
 function relevantJobs(){
  const tasks=F.jobs(topic?[byId[topic]]:selectedTopics(),off,news)
@@ -117,6 +126,7 @@ function status(jobs=relevantJobs()){
  const mostRecent=Math.max(0,...ok.map(e=>e.time))
  if(failed===jobs.length)return '检查失败 · 使用离线内容'
  if(failed)return `${failed} 个来源检查失败`
+ if(entries.some(e=>e?.partial))return '部分数据未同步'
  if(!mostRecent)return '尚未联网检查'
  if(ok.length<jobs.length)return '部分来源尚未检查'
  if(entries.some(e=>e.day!==date))return '部分来源待检查'
@@ -134,8 +144,8 @@ function reportLine(){
  const vals=tasks.map(j=>cache[j.key])
  const isPaper=!kind||kind==='paper'
  const canCompare=vals.some(e=>e?.day===date&&!e.baseline&&!e.failedAt)
- const complete=vals.length&&vals.every(e=>e?.day===date&&!e.failedAt)
- const caution=!loading&&vals.some(e=>e?.failedAt)
+ const complete=vals.length&&vals.every(e=>e?.day===date&&!e.failedAt&&!e.partial)
+ const caution=!loading&&vals.some(e=>e?.failedAt||e?.partial)
  const count=isPaper&&!onlyPushed?newIds().size:0
  let message=''
  if(count)message=`<button class="newCount ${onlyNew?'active':''}" data-act="new">${onlyNew?'查看全部':'今日新增 '+count+' 篇'}${icon('next',13)}</button>`
@@ -185,7 +195,7 @@ function meta(item,withDate=true) {
    if(item.lang)bits.push(`<span class="lang">${esc(item.lang)}</span>`)
    if(item.stars)bits.push(`<span>${icon('star',14)} ${Number(item.stars).toLocaleString()}</span>`)
  }else bits.push(`<span>${esc(shortName(item.source))}</span>`)
- if(withDate&&item.date)bits.push(`<time>${item.kind==='repo'?'更新于 ':''}${esc(item.date)}</time>`)
+ if(withDate&&item.date&&item.kind!=='paper')bits.push(`<time>${item.kind==='repo'?'更新于 ':''}${esc(item.date)}</time>`)
  if(item.origin==='seed') bits.push('内置选读')
  if(item.origin==='cached') bits.push('缓存')
  return bits.join('<em>·</em>')
@@ -203,7 +213,7 @@ function hero(item,isNew){
 function card(item,i,readSet,isNew) {
  const subtitle=item.cn?item.title:item.by||item.summary
  return `<article class="${readSet.has(item.url)?'visited':''}" data-act="detail" data-i="${i}" role="button" tabindex="0">
-   <div class="row">${badge(item)}<span>${getTopic(item.topic)}</span>${item.date?`<time>${item.kind==='repo'?'更新 ':''}${esc(dateLabel(item))}</time>`:''}${isNew?'<small class="newBadge">新增</small>':''}${readSet.has(item.url)?'<small>已读</small>':''}</div>
+   <div class="row">${badge(item)}<span>${getTopic(item.topic)}</span>${item.date?`<time datetime="${esc(F.timelineDate(item))}" class="${F.byRegistration(item)?'registration':''}">${item.kind==='repo'?'更新 ':''}${esc(dateLabel(item))}</time>`:''}${isNew?'<small class="newBadge">新增</small>':''}${readSet.has(item.url)?'<small>已读</small>':''}</div>
    <h3>${esc(item.cn||item.title)}</h3>${subtitle?`<p>${esc(subtitle)}</p>`:''}
    <div class="meta">${meta(item,false)}</div>${bookmark(item,i)}</article>`
 }
@@ -218,11 +228,11 @@ function renderFeed(){
  const additions=home?newIds():new Set()
  const readSet=new Set(historyItems.map(i=>i.url))
  let all=page==='history'?historyItems:saved
- let latest=''
+ let latest='',registered=''
  if(home){
    if(!searchIndex)searchIndex=F.library(ids.map(id=>byId[id]),cache,seed,date,off,news)
    const enabled=new Set(venueOptions().filter(v=>!off.includes(v.code)).map(v=>v.code))
-   const pins=featured.filter(i=>(enabled.has(i.venue)||i.kind==='repo')&&ids.includes(i.topic)&&F.safe(i.url)&&i.date<=date)
+   const pins=featured.filter(i=>(enabled.has(i.venue)||i.kind==='repo')&&ids.includes(i.topic)&&F.safe(i.url)&&i.date<=date&&F.timelineDate(i)<=date)
    if(onlyPushed&&!pins.length){onlyPushed=false;renderFeed();return}
    all=daily?edition(ids,round):searchIndex
    if(pins.length){
@@ -243,18 +253,22 @@ function renderFeed(){
  if(home){
    for(const i of results){
      if(i.date&&(!latest||i.date>latest)&&(kind||F.scholarly(i)))latest=i.date
+     if(i.kind==='paper'&&i.registered&&i.registered<=date&&i.registered>registered)registered=i.registered
    }
  }
- if(!onlyPushed&&(sort==='oldest'||sort==='newest'||(home&&!daily)))results=F.chronological(results,sort)
- const showHero=home&&!kind&&!searching&&!unread&&results.length&&results[0].venue&&!onlyPushed&&!onlyNew
+ if(!onlyPushed&&(sort==='oldest'||sort==='newest'||sort==='published'||(home&&!daily)))results=F.chronological(results,sort)
+ const showHero=daily&&!kind&&!unread&&results[0]?.venue
  const keys=['',...F.kinds.filter(k=>all.some(i=>i.kind===k)||kind===k)]
  const tabs=keys.map(k=>`<button class="tab ${kind===k?'sel':''}" data-act="kind" data-id="${k}">${labels[k]||(papersFirst?'全部论文':'全部')}<small>${k?filtered.filter(x=>x.kind===k).length:main.length}</small></button>`).join('')
  const blank=page==='save'?'点击推荐旁的书签，把感兴趣的内容收藏在这里。':page==='history'?'打开推荐详情后，阅读记录会显示在这里。':'试试其他关键词，或切换内容类型。'
- const stampText=kind==='repo'?'项目最近更新':kind==='conf'?'最新会议':kind==='article'?'最新文章':'最新发表'
+ const stampText=kind==='repo'?'项目最近更新':kind==='conf'?'最新会议':kind==='article'?'最新文章':'已收录 · 最新发表'
+ const overview=home&&!kind&&!searching&&!daily&&!onlyPushed&&!onlyNew&&!unread&&latest
  const special=onlyNew||onlyPushed
  const anyFilter=query||kind||unread||special
- const info=home?`<div class="freshness">
-    ${latest?`<span class="latest">${stampText} <time>${esc(dateLabel({date:latest}))}</time></span>`:''}
+ const info=home?`<div class="freshness ${overview?'overview':''}">
+    ${overview?'<canvas></canvas>':''}
+    ${latest?`<div class="datePair"><span class="latest">${stampText} <time>${esc(dateLabel({date:latest}))}</time></span>
+      ${registered?`<span class="lastRegistration">最近 DOI 登记 <time>${esc(registered)}</time></span>`:''}</div>`:''}
     <div class="checkLine" role="status">${reportLine()}</div></div>`:''
  $('#feed').innerHTML=`${info}${showHero?hero(results[0],additions.has(F.identity(results[0]))):''}
     ${home?`<div class="sourceLine"><button data-act="venues">${icon('tune',15)} 期刊与会议 <strong>${venueOptions().filter(v=>!off.includes(v.code)).length}</strong> ${icon('next',14)}</button>
@@ -301,6 +315,7 @@ function view(i){
    <h2>${esc(i.cn||i.title)}</h2>
    ${i.cn?`<p class="original">${esc(i.title)}</p>`:''}
    ${i.venue?`<div class="venueName">${esc(i.source)}${i.kind==='conf'?' '+esc(i.date.slice(0,4)):' · ISSN '+esc(i.venue)}</div>`:''}
+   ${dateDetails(i)}
    ${i.kind==='conf'?'':`<div class="meta">${meta(i)}</div>`}${i.by?`<p class="authors">作者（节选）　${esc(i.by)}</p>`:''}
    <div class="summary">${summaryHtml(i)}</div>
    <div class="address">${esc(i.url)}</div>
@@ -381,7 +396,7 @@ function edition(ids,rotation=0){return F.digest(ids.map(id=>byId[id]),cache,see
 function prune(){
  const keys=new Set(activeJobs().map(j=>j.key))
  cache=Object.fromEntries(Object.entries(cache).filter(([k])=>keys.has(k)))
- write('journalCache',cache)
+ persistIndex()
 }
 function venueOptions(){
  const items=new Map()
@@ -477,22 +492,25 @@ function sources(){
    const entry=cache[key]
    const label=j?j.name:getTopic(t.id)+' · '+labels[k]
    const state=F.statusOf(entry,date)
-   const newest=F.chronological(entry?.items||[])[0]
-   const summary={checked:'已检查',baseline:'首次同步',pending:'待检查',failed:'检查失败',stale:'上次缓存'}
+   const newest=F.chronological(entry?.items||[],'published')[0]
+   const registered=(entry?.items||[]).map(i=>i.registered||'').sort().pop()
+   const summary={checked:'已检查',baseline:'首次同步',pending:'待检查',failed:'检查失败',partial:'部分同步',stale:'上次缓存'}
    const last=entry?.time?'上次成功 '+stamp(entry.time):'暂无成功记录'
    const when=entry?.failedAt?stamp(entry.failedAt)+' 失败 · '+last:last
    const added=entry?.day===date?entry.additions?.length:0
    return `<div class="statusRow"><span><b>${esc(label)}</b><small>${esc(when)}</small>
-     ${newest?`<small>${k==='repo'?'项目更新':'最新发表'} ${esc(dateLabel(newest))}${added?' · 今日新增 '+added+' 篇':''}</small>`:''}
+     ${newest?`<small>${k==='repo'?'项目更新':'最新发表'} ${esc(dateLabel({date:newest.date}))}${added?' · 今日新增 '+added+' 篇':''}</small>`:''}
+     ${j&&entry?.time?`<small>发表索引　${esc(entry.publication||'未同步')}<br>DOI 登记　${entry.registrations?'Crossref':'未同步'}${registered?' · '+esc(registered):''}</small>`:''}
      </span><small class="sourceState ${state}">${summary[state]}</small></div>`
  }).join('')
  const existing=$('.sourceList')
  if(existing){existing.innerHTML=entries;return}
  show('sources',`<h2>来源检查与隐私</h2>
- <p class="help">“已检查”表示本机成功读取来源。“今日新增”统计首次同步后，今天首次发现且发表日期不早于该刊上次最新日期的论文。初次同步、历史补录和会议轮换不计入。</p>
+ <p class="help">日期来自当前列表。缺少具体发表日时，“最新优先”会用同年或同月的 DOI 登记日排序，并标注“DOI 登记”。选择“按发表日”可只按发表时间排序。登记日按 Crossref 的 UTC 日期显示。</p>
+ <p class="help">“今日新增”统计今天首次发现、排序日期不早于该刊上次最新记录的论文。首次同步、旧记录补录和会议轮换不计入。检查时间代表读取索引的时间，数据库收录可能滞后。</p>
  <button class="light" data-act="refresh">立即检查</button>
  <div class="sourceList">${entries}</div>
- <p class="help">期刊按 ISSN 和收录来源筛选，联网查询 OpenAlex，必要时使用 Crossref。卷期日期可能与在线首发日期不同。</p>
+ <p class="help">期刊按 ISSN 和来源核验。每次同步合并 OpenAlex 发表索引和 Crossref 近 45 天最多 50 条登记记录，按 DOI 去重。发表索引不可用时尝试 Crossref 的发表记录。部分同步时仍会保留缓存。</p>
  <p class="help">会议索引随版本更新。只标年份的论文排在同年日期明确的论文之后。CVPR、ICCV 取自 CVF，ICML 来自 PMLR，ICRA、DAC 和 KDD 来自 OpenAlex 收录的会议论文。</p>
  <p class="help">GitHub 按学科主题筛选活跃仓库，科普文章来自可选的 ScienceDaily。来源暂不可用时显示缓存或内置选读。</p>
  <p class="help">检索期刊会向 Crossref 或 OpenAlex 发送刊名或刊号。打开详情时，应用可能按 DOI 或论文页获取摘要。研究要点在本机抽取，收藏、历史和设置保存在本机。原文链接会在浏览器打开。</p>
@@ -501,7 +519,7 @@ function sources(){
 function syncTopics(){
  if(!android)return
  const preview=activeJobs().filter(v=>v.j).map(v=>cache[v.key]?.items?.[0]).filter(Boolean)
-   .slice(0,80).map(({topic,kind,title,url,source,venue,date})=>({topic,kind,title,url,source,venue,date}))
+   .slice(0,80).map(({topic,kind,title,url,source,venue,date,registered,dateSource})=>({topic,kind,title,url,source,venue,date,registered,dateSource}))
  const journals=custom.map(({id,issn,name,topic})=>({id,issn,name,topic,custom:true}))
  call('topics',{ids:prefs.join(','),excluded:off.join(','),custom:journals,preview}).catch(()=>toast('同步推送方向失败，请重新打开应用'))
 }
@@ -559,19 +577,43 @@ function showProgress(){
  const b=$('[data-act="refresh"].ib')
  if(b)b.classList.toggle('spin',loading)
 }
+// Serialize Crossref requests across journal workers. A failed channel does
+// not cancel the other index, and an old selection cannot update a new one.
+let crossrefQueue=Promise.resolve()
+function getRecords(url,token){
+ if(!url.startsWith('https://api.crossref.org/'))return call('get',{url})
+ const task=crossrefQueue.then(()=>{
+   if(token!==version)throw new Error('订阅已变更')
+   return call('get',{url})
+ })
+ crossrefQueue=task.catch(()=>{}).then(()=>new Promise(resolve=>setTimeout(resolve,280)))
+ return task
+}
+function persistIndex(){
+ try{localStorage.setItem('journalCache',JSON.stringify(cache))}
+ catch{
+   // Bibliography stays available if the device has no space for abstracts.
+   const small=Object.fromEntries(Object.entries(cache).map(([key,group])=>[key,
+     {...group,items:group.items?.map(i=>i.kind==='paper'?{...i,summary:''}:i)}]))
+   write('journalCache',small)
+ }
+}
 async function refresh(force=false,quiet=false){
  if(!prefs.length||(!android&&!windows))return
  if(running)return running
+ if(date!==F.day()){dateCheck();return running}
  const token=version,d=date
  const jobs=activeJobs()
-  .filter(j=>force || F.needsCheck(cache[j.key],Date.now()) || (j.k==='paper'&&cache[j.key]?.time&&!cache[j.key].frontier&&!cache[j.key].failedAt))
+  .filter(j=>force||F.needsCheck(cache[j.key],Date.now())||
+    (j.j&&cache[j.key]?.time&&cache[j.key].registrations===undefined&&!cache[j.key].failedAt))
+  .sort((a,b)=>Number(b.t.id===topic)-Number(a.t.id===topic)||Number(!!b.j)-Number(!!a.j))
  if(!jobs.length)return
  const last=read('attempt',0)
- if(!force&&Date.now()-last<120000&&F.day(new Date(last))===d)return
+ const upgrading=jobs.some(j=>j.j&&cache[j.key]?.time&&cache[j.key].registrations===undefined&&!cache[j.key].failedAt)
+ if(!force&&!upgrading&&Date.now()-last<120000&&F.day(new Date(last))===d)return
  if(force&&Date.now()-last<12000&&last<=Date.now())return toast('刚刚刷新过，请稍后再试')
  write('attempt',Date.now())
- let done=0,success=0
- const pendingEntries={}
+ let done=0,success=0,partial=0,lastRender=0
  const total=jobs.length
  loading=true
  progress='正在检查…'
@@ -579,38 +621,52 @@ async function refresh(force=false,quiet=false){
  async function work(){
   while(jobs.length&&token===version){
    const {t,k,key,j}=jobs.shift()
-   const urls=F.requests(t,d,j)
-   for(const src of (k==='paper'?['paper','backup']:[k])){
-    try{
-     const raw=await call('get',{url:urls[src]})
-     const items=F.parse(src,raw,t,d,j)
-     if(items.length&&token===version){
-       const known=j?seed.filter(i=>i.venue===j.issn):[]
-       pendingEntries[key]=F.checked(cache[key],items,d,Date.now(),known)
-       success++
-       break
+   let items=[],channels
+   try{
+     if(j){
+       channels=await F.journalUpdates(url=>getRecords(url,token),t,d,j)
+       items=channels.items
+     }else{
+       items=F.parse(k,await call('get',{url:F.requests(t,d)[k]}),t,d)
      }
-    }catch{ /* Preserve the previous usable cache for this source. */ }
-   }
+   }catch{ /* Keep the last usable result on request or decoding failure. */ }
    if(token===version){
-     if(!pendingEntries[key])pendingEntries[key]={...cache[key],failedAt:Date.now()}
+     if(items.length){
+       // The 1.2 installation never saw the supplemental DOI records bundled
+       // with 1.3. Count them once if a live check confirms them after upgrade.
+       const migrated=cache[key]?.time&&cache[key].registrations===undefined
+       const known=j?seed.filter(i=>i.venue===j.issn&&(!migrated||!i.dateSource)):[]
+       const next=F.checked(cache[key],items,d,Date.now(),known)
+       if(channels){
+         next.publication=channels.publication
+         next.registrations=channels.registrations
+         next.partial=!channels.publication||!channels.registrations
+         if(next.partial)partial++
+       }
+       cache[key]=next
+       success++
+     }else cache[key]={...cache[key],failedAt:Date.now()}
+     searchIndex=null
      progress=`正在检查 ${++done} / ${total}`
+     if(modal==='sources')sources()
+     if(!picked&&page==='home'&&!modal&&window.scrollY<50&&Date.now()-lastRender>1200){
+       renderFeed();lastRender=Date.now()
+     }
      showProgress()
    }
   }
  }
  running=Promise.all(Array.from({length:Math.min(4,total)},work)).finally(()=>{
    if(token!==version)return
-   Object.assign(cache,pendingEntries)
    loading=false;running=null;progress='';searchIndex=null
-   write('journalCache',cache)
+   persistIndex()
    syncTopics()
-   if(!picked&&page==='home'&&!modal)renderFeed()
+   if(!picked&&page==='home'&&modal!=='detail')renderFeed()
    if(modal==='sources')sources()
    showProgress()
    if(!quiet&&!picked){
      if(!success)toast('来源暂时不可用，已保留离线内容')
-     else if(success<total)toast('部分来源未更新，可在推送设置中查看')
+     else if(success<total||partial)toast('部分数据未同步，点检查状态查看详情')
      else if(force)toast('已完成检查')
    }
  })
